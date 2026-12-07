@@ -329,9 +329,20 @@ function bindToggle(id, key) {
   const button = document.querySelector(id);
   button.addEventListener('click', () => {
     state[key] = !state[key];
+    if (key === 'pocket' && state.pocket && state.pocketStyle === 'none') {
+      state.pocketStyle = 'classic';
+      document.querySelectorAll('#pocketStyleOptions .option').forEach((b) => {
+        b.classList.toggle('selected', b.dataset.value === 'classic');
+      });
+    }
+    if (key === 'pocket' && !state.pocket) {
+      document.querySelectorAll('#pocketStyleOptions .option').forEach((b) => {
+        b.classList.remove('selected');
+      });
+    }
     button.classList.toggle('on', state[key]);
     button.setAttribute('aria-pressed', String(state[key]));
-    if (key === 'pocket') document.querySelector('#sumPocket').textContent = state.pocket ? 'موجود' : 'بدون جيب';
+    updateSummary();
     rebuildGarment();
   });
 }
