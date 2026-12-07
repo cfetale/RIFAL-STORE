@@ -26,7 +26,7 @@ main{padding:30px clamp(16px,4vw,48px);max-width:1500px;width:100%;margin:auto}.
 .login-card button{width:100%;border:0;background:#191713;color:white;padding:14px;margin-top:18px;font:12px Tahoma;cursor:pointer}
 .login-card button:disabled{opacity:.6;cursor:wait}.login-error{color:#a33;font-size:11px;line-height:1.8;min-height:20px;margin-top:10px}
 #adminApp[hidden],#loginScreen[hidden]{display:none!important}
-.orders-table{width:100%;border-collapse:collapse;font-size:11px;min-width:650px}.orders-scroll{overflow:auto;padding:0 16px 18px}.orders-table th,.orders-table td{padding:13px 10px;text-align:right;border-bottom:1px solid var(--line);white-space:nowrap}.orders-table th{color:var(--muted);font-weight:500;background:#faf7f1}.status-pill{padding:5px 8px;background:#eee8df;font-size:10px}.empty-state{padding:28px;text-align:center;color:var(--muted);font-size:11px}
+.orders-table{width:100%;border-collapse:collapse;font-size:11px;min-width:650px}.orders-scroll{overflow:auto;padding:0 16px 18px}.orders-table th,.orders-table td{padding:13px 10px;text-align:right;border-bottom:1px solid var(--line);white-space:nowrap}.orders-table th{color:var(--muted);font-weight:500;background:#faf7f1}.status-pill{padding:5px 8px;background:#eee8df;font-size:10px}.empty-state{padding:28px;text-align:center;color:var(--muted);font-size:11px}.media-form{padding:18px;display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}.media-form label{font-size:10px;color:var(--muted);display:grid;gap:7px}.media-form input,.media-form select{width:100%;min-height:42px;border:1px solid var(--line);background:white;padding:9px;font-size:11px}.media-save{border:0;background:var(--ink);color:white;padding:13px 18px;cursor:pointer;font-size:11px}.media-grid{padding:16px;display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px}.media-card{border:1px solid var(--line);background:white;overflow:hidden}.media-card img{width:100%;height:155px;object-fit:cover;background:var(--sand)}.media-card div{padding:11px}.media-card strong{display:block;font-size:11px;margin-bottom:6px}.media-card small{color:var(--muted);font-size:9px}.media-card button{margin:10px 10px 12px;border:1px solid var(--line);background:#fff;padding:8px 12px;font-size:10px;cursor:pointer}.media-card button.delete{color:#a33}@media(max-width:600px){.media-form,.media-grid{grid-template-columns:1fr}.media-card img{height:190px}}
 </style>
 </head>
 <body>
@@ -39,7 +39,7 @@ main{padding:30px clamp(16px,4vw,48px);max-width:1500px;width:100%;margin:auto}.
 <nav class="nav" aria-label="قائمة الإدارة">
 <button class="active" type="button" data-view="orders">الطلبات</button>
 <button type="button" data-view="products">المنتجات</button>
-<button type="button" data-view="fabrics">الأقمشة والألوان</button>
+<button type="button" data-view="fabrics">الأقمشة والألوان</button><button type="button" data-view="media">صور المتجر</button>
 <button type="button" data-view="settings">الإعدادات</button>
 </nav>
 <div class="side-foot">RIFAL CONTROL PANEL<br>واجهة الإدارة قيد الربط الآمن.</div>
@@ -58,7 +58,13 @@ main{padding:30px clamp(16px,4vw,48px);max-width:1500px;width:100%;margin:auto}.
 <div class="filters"><input type="search" id="searchOrders" placeholder="ابحث برقم الطلب أو اسم العميل"><select id="statusFilter"><option value="">كل الحالات</option><option value="new">جديد</option><option value="reviewing">قيد المراجعة</option><option value="awaiting_payment">بانتظار الدفع</option><option value="paid">تم الدفع</option><option value="in_production">قيد التفصيل</option><option value="ready">جاهز للتسليم</option><option value="shipped">تم الشحن</option><option value="completed">مكتمل</option><option value="cancelled">ملغي</option></select></div>
 <div id="ordersMessage" class="empty-state">جاري تحميل الطلبات...</div><div class="orders-scroll" id="ordersTableWrap" hidden><table class="orders-table"><thead><tr><th>رقم الطلب</th><th>العميل</th><th>الجوال</th><th>الإجمالي</th><th>الحالة</th><th>التاريخ</th></tr></thead><tbody id="ordersBody"></tbody></table></div>
 </section>
-<section class="panel">
+<section class="panel" id="mediaView" hidden>
+<div class="panel-head"><div><h2>مكتبة صور رِفال</h2><p>ارفع صورك أو أضف رابط صورة تملك حق استخدامها. كل موضع يتحكم في صورة مستقلة بالواجهة.</p></div></div>
+<div class="media-form"><label>اسم الصورة<input id="mediaTitle" placeholder="مثال: صورة الثوب السعودي"></label>
+<label>موضع العرض<select id="mediaSlot"><option value="hero">صورة الواجهة الرئيسية</option><option value="feature_thobe">صورة قسم الثوب السعودي</option><option value="category_thobes">مجموعة الأثواب</option><option value="category_shemagh">الشماغ والعقال</option><option value="category_misbaha">السبح</option><option value="category_accessories">الإكسسوارات</option></select></label>
+<label>رابط الصورة (اختياري)<input id="mediaUrl" type="url" placeholder="https://..."></label><label>أو ارفع صورة من جهازك<input id="mediaFile" type="file" accept="image/jpeg,image/png,image/webp,image/avif"></label>
+<label>وصف الصورة<input id="mediaAlt" placeholder="وصف مختصر للصورة"></label><button type="button" class="media-save" id="saveMedia">حفظ الصورة</button><div id="mediaMessage" role="status"></div></div>
+<div id="mediaGrid" class="media-grid"><p class="empty-state">جاري تحميل الصور...</p></div></section><section class="panel" id="quickPanel">
 <div class="panel-head"><div><h2>أقسام لوحة الإدارة</h2><p>الهيكل المبدئي للأدوات التي ستتحكم فيها.</p></div></div>
 <div class="quick-grid">
 <div class="quick"><strong>مراجعة الطلبات</strong><p>عرض التصميم والمقاسات والملاحظات، ثم قبول الطلب أو إلغاؤه.</p></div>
