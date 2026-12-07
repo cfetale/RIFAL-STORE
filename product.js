@@ -1,0 +1,254 @@
+import * as THREE from 'three';
+import { OrbitControls } from 'three/addons/controls/OrbitControls.js';
+
+const canvas = document.querySelector('#scene');
+const status = document.querySelector('#renderStatus');
+const scene = new THREE.Scene();
+scene.background = new THREE.Color('#e9e1d5');
+const camera = new THREE.PerspectiveCamera(34, 1, 0.1, 100);
+camera.position.set(0, 2.15, 7.8);
+const renderer = new THREE.WebGLRenderer({ canvas, antialias: true, alpha: false, powerPreference: 'low-power' });
+renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 1.7));
+renderer.outputColorSpace = THREE.SRGBColorSpace;
+renderer.shadowMap.enabled = true;
+renderer.shadowMap.type = THREE.PCFSoftShadowMap;
+const controls = new OrbitControls(camera, canvas);
+controls.target.set(0, 1.85, 0);
+controls.enableDamping = true;
+controls.dampingFactor = 0.065;
+controls.minDistance = 5;
+controls.maxDistance = 11;
+controls.maxPolarAngle = Math.PI * 0.86;
+controls.minPolarAngle = Math.PI * 0.18;
+
+scene.add(new THREE.HemisphereLight(0xffffff, 0x8b7863, 2.0));
+const key = new THREE.DirectionalLight(0xfff4e5, 2.4);
+key.position.set(3.5, 7, 5);
+key.castShadow = true;
+key.shadow.mapSize.set(1024, 1024);
+scene.add(key);
+const fill = new THREE.DirectionalLight(0xd7e1ef, 1.0);
+fill.position.set(-4, 3, -4);
+scene.add(fill);
+const floor = new THREE.Mesh(new THREE.CircleGeometry(2.5, 64), new THREE.MeshStandardMaterial({ color: '#cbbba5', roughness: 1 }));
+floor.rotation.x = -Math.PI / 2;
+floor.position.y = 0.015;
+floor.receiveShadow = true;
+scene.add(floor);
+const garmentRoot = new THREE.Group();
+scene.add(garmentRoot);
+
+const state = { color: '#e9e5dc', fabric: 'أبيض كلاسيكي', collar: 'stand', cuff: 'plain', pocket: true, buttons: true };
+const collarLabels = { stand: 'ياقة قائمة', classic: 'ياقة كلاسيكية', spread: 'ياقة مفتوحة' };
+const cuffLabels = { plain: 'كم عادي', button: 'أزرار', cufflink: 'كبك' };
+let garmentMaterial;
+
+function fabricMat(color = state.color) {
+  return new THREE.MeshStandardMaterial({ color, roughness: 0.88, metalness: 0.0, side: THREE.DoubleSide });
+}
+function addMesh(geometry, material, position, parent = garmentRoot) {
+  const mesh = new THREE.Mesh(geometry, material);
+  if (position) mesh.position.copy(position);
+  mesh.castShadow = true;
+  mesh.receiveShadow = true;
+  parent.add(mesh);
+  return mesh;
+}
+function makeBody() {
+  const profile = [
+    [0.12, 0.69, 0.275], [0.22, 0.70, 0.28], [0.48, 0.66, 0.265],
+    [1.0, 0.59, 0.235], [1.7, 0.565, 0.225], [2.35, 0.58, 0.23],
+    [2.85, 0.66, 0.25], [3.18, 0.61, 0.235], [3.42, 0.28, 0.19],
+    [3.5, 0.19, 0.17]
+  ];
+  const radial = 56, vertices = [], indices = [];
+  for (let j = 0; j < profile.length; j++) {
+    const [y, w, d] = profile[j];
+    for (let i = 0; i < radial; i++) {
+      const a = (i / radial) * Math.PI * 2;
+      vertices.push(Math.cos(a) * w, y, Math.sin(a) * d);
+    }
+  }
+  for (let j = 0; j < profile.length - 1; j++) {
+    for (let i = 0; i < radial; i++) {
+      const a = j * radial + i, b = j * radial + (i + 1) % radial;
+      const c = (j + 1) * radial + i, d = (j + 1) * radial + (i + 1) % radial;
+      indices.push(a, b, c, b, d, c);
+    }
+  }
+  const g = new THREE.BufferGeometry();
+  g.setAttribute('position', new THREE.Float32BufferAttribute(vertices, 3));
+  g.setIndex(indices);
+  g.computeVertexNormals();
+  garmentMaterial = fabricMat();
+  addMesh(g, garmentMaterial);
+}
+function makeSleeves() {
+  for (const side of [-1, 1]) {
+    const points = [
+      new THREE.Vector3(side * 0.48, 3.22, 0),
+      new THREE.Vector3(side * 0.72, 3.02, 0),
+      new THREE.Vector3(side * 0.88, 2.62, 0),
+      new THREE.Vector3(side * 1.00, 2.18, 0),
+      new THREE.Vector3(side * 1.04, 1.98, 0)
+    ];
+    const curve = new THREE.CatmullRomCurve3(points);
+    const sleeve = new THREE.Mesh(new THREE.TubeGeometry(curve, 36, 0.145, 16, false), fabricMat());
+    sleeve.castShadow = true; sleeve.receiveShadow = true; garmentRoot.add(sleeve);
+    const tangent = curve.getTangent(1).normalize();
+    const cuffGeo = new THREE.CylinderGeometry(0.151, 0.145, 0.14, 24, 1, false);
+    const cuff = addMesh(cuffGeo, new THREE.MeshStandardMaterial({ color: state.color, roughness: 0.78 }));
+    cuff.position.copy(points[4]).addScaledVector(tangent, -0.045);
+    cuff.quaternion.setFromUnitVectors(new THREE.Vector3(0, 1, 0), tangent);
+    if (state.cuff === 'button') {
+      const button = addMesh(new THREE.SphereGeometry(0.025, 12, 10), new THREE.MeshStandardMaterial({ color: '#9d8a70', metalness: 0.25, roughness: 0.45 }));
+      button.position.copy(points[4]).add(new THREE.Vector3(0, 0.12, 0.04));
+    }
+    if (state.cuff === 'cufflink') {
+      const link = addMesh(new THREE.CylinderGeometry(0.043, 0.043, 0.025, 20), new THREE.MeshStandardMaterial({ color: '#b49a6e', metalness: 0.78, roughness: 0.24 }));
+      link.position.copy(points[4]).add(new THREE.Vector3(0, 0.04, 0.145));
+      link.rotation.x = Math.PI / 2;
+    }
+  }
+}
+function makeCollar() {
+  const collarMat = new THREE.MeshStandardMaterial({ color: state.color, roughness: 0.8, side: THREE.DoubleSide });
+  const ring = addMesh(new THREE.TorusGeometry(0.18, state.collar === 'stand' ? 0.055 : 0.032, 12, 40), collarMat, new THREE.Vector3(0, 3.49, 0));
+  ring.rotation.x = Math.PI / 2;
+  if (state.collar !== 'stand') {
+    const spread = state.collar === 'spread';
+    for (const side of [-1, 1]) {
+      const shape = new THREE.Shape();
+      shape.moveTo(0, 0); shape.lineTo(side * (spread ? 0.22 : 0.17), -0.02);
+      shape.lineTo(side * (spread ? 0.29 : 0.21), -0.24); shape.lineTo(side * 0.045, -0.16); shape.closePath();
+      const geo = new THREE.ShapeGeometry(shape);
+      const piece = addMesh(geo, collarMat, new THREE.Vector3(side * 0.015, 3.46, 0.175));
+      piece.rotation.x = 0.05;
+    }
+  }
+}
+function makeFrontDetails() {
+  const detailMat = new THREE.MeshStandardMaterial({ color: '#b5a58e', roughness: 0.55, metalness: 0.15 });
+  if (state.buttons) {
+    const placket = addMesh(new THREE.BoxGeometry(0.025, 1.05, 0.012), new THREE.MeshStandardMaterial({ color: state.color, roughness: 0.9 }));
+    placket.position.set(0, 2.82, 0.238);
+    for (let i = 0; i < 6; i++) {
+      const b = addMesh(new THREE.SphereGeometry(0.022, 12, 10), detailMat);
+      b.position.set(0, 3.23 - i * 0.17, 0.255);
+    }
+  }
+  if (state.pocket) {
+    const pocket = addMesh(new THREE.BoxGeometry(0.23, 0.29, 0.018), fabricMat());
+    pocket.position.set(0.29, 2.72, 0.235);
+    const seam = addMesh(new THREE.BoxGeometry(0.23, 0.012, 0.008), detailMat);
+    seam.position.set(0.29, 2.87, 0.247);
+  }
+}
+function rebuildGarment() {
+  while (garmentRoot.children.length) {
+    const child = garmentRoot.children.pop();
+    child.traverse?.(obj => {
+      if (obj.geometry) obj.geometry.dispose();
+      if (obj.material) {
+        if (Array.isArray(obj.material)) obj.material.forEach(m => m.dispose());
+        else obj.material.dispose();
+      }
+    });
+  }
+  makeBody();
+  makeSleeves();
+  makeCollar();
+  makeFrontDetails();
+}
+function resize() {
+  const w = canvas.clientWidth, h = canvas.clientHeight;
+  renderer.setSize(w, h, false);
+  camera.aspect = w / h;
+  camera.updateProjectionMatrix();
+}
+new ResizeObserver(resize).observe(canvas);
+resize();
+rebuildGarment();
+
+function updateSummary() {
+  document.querySelector('#fabricName').textContent = state.fabric;
+  document.querySelector('#collarName').textContent = collarLabels[state.collar];
+  document.querySelector('#cuffName').textContent = cuffLabels[state.cuff];
+  document.querySelector('#sumFabric').textContent = state.fabric;
+  document.querySelector('#sumCollar').textContent = collarLabels[state.collar];
+  document.querySelector('#sumCuff').textContent = cuffLabels[state.cuff];
+  document.querySelector('#sumPocket').textContent = state.pocket ? 'موجود' : 'بدون جيب';
+}
+function bindOptions(selector, key, onChange) {
+  document.querySelectorAll(selector).forEach(button => button.addEventListener('click', () => {
+    document.querySelectorAll(selector).forEach(b => b.classList.toggle('selected', b === button));
+    state[key] = button.dataset.value;
+    onChange();
+  }));
+}
+document.querySelectorAll('.swatch').forEach(button => button.addEventListener('click', () => {
+  document.querySelectorAll('.swatch').forEach(b => b.classList.toggle('selected', b === button));
+  state.color = button.dataset.color; state.fabric = button.dataset.name;
+  rebuildGarment(); updateSummary();
+}));
+bindOptions('#collarOptions .option', 'collar', () => { rebuildGarment(); updateSummary(); });
+bindOptions('#cuffOptions .option', 'cuff', () => { rebuildGarment(); updateSummary(); });
+function bindToggle(id, key) {
+  const button = document.querySelector(id);
+  button.addEventListener('click', () => {
+    state[key] = !state[key];
+    button.classList.toggle('on', state[key]);
+    button.setAttribute('aria-pressed', String(state[key]));
+    if (key === 'pocket') document.querySelector('#sumPocket').textContent = state.pocket ? 'موجود' : 'بدون جيب';
+    rebuildGarment();
+  });
+}
+bindToggle('#pocketToggle', 'pocket');
+bindToggle('#buttonsToggle', 'buttons');
+updateSummary();
+
+function setView(back) {
+  camera.position.set(back ? 0.01 : 0, 2.15, back ? -7.8 : 7.8);
+  controls.target.set(0, 1.85, 0); controls.update();
+  document.querySelector('#frontView').classList.toggle('active', !back);
+  document.querySelector('#backView').classList.toggle('active', back);
+}
+document.querySelector('#frontView').addEventListener('click', () => setView(false));
+document.querySelector('#backView').addEventListener('click', () => setView(true));
+document.querySelector('#resetView').addEventListener('click', () => { setView(false); camera.position.set(0, 2.15, 7.8); controls.update(); });
+document.querySelector('#resetDesign').addEventListener('click', () => {
+  Object.assign(state, { color: '#e9e5dc', fabric: 'أبيض كلاسيكي', collar: 'stand', cuff: 'plain', pocket: true, buttons: true });
+  document.querySelectorAll('.swatch').forEach((b, i) => b.classList.toggle('selected', i === 0));
+  document.querySelectorAll('#collarOptions .option').forEach((b, i) => b.classList.toggle('selected', i === 0));
+  document.querySelectorAll('#cuffOptions .option').forEach((b, i) => b.classList.toggle('selected', i === 0));
+  for (const [id, key] of [['#pocketToggle','pocket'],['#buttonsToggle','buttons']]) {
+    const el = document.querySelector(id); el.classList.toggle('on', state[key]); el.setAttribute('aria-pressed', String(state[key]));
+  }
+  rebuildGarment(); updateSummary(); setView(false);
+  document.querySelector('#notice').textContent = 'تمت إعادة خيارات التصميم إلى الإعدادات الأولية.';
+});
+document.querySelector('#copyDesign').addEventListener('click', async () => {
+  const text = [
+    'RIFAL — مواصفات تصميم الثوب',
+    'القماش: ' + state.fabric,
+    'الياقة: ' + collarLabels[state.collar],
+    'الأكمام: ' + cuffLabels[state.cuff],
+    'جيب الصدر: ' + (state.pocket ? 'موجود' : 'بدون'),
+    'الأزرار الأمامية: ' + (state.buttons ? 'ظاهرة' : 'مخفية'),
+    'ملاحظة: معاينة أولية وليست اعتماداً للخياطة.'
+  ].join('\n');
+  try {
+    await navigator.clipboard.writeText(text);
+    document.querySelector('#notice').textContent = 'نُسخت مواصفات تصميمك. تقدر تلصقها في أي مكان.';
+  } catch {
+    document.querySelector('#notice').textContent = text;
+  }
+});
+function animate() {
+  requestAnimationFrame(animate);
+  controls.update();
+  renderer.render(scene, camera);
+}
+animate();
+status.textContent = '3D ACTIVE';
+window.addEventListener('beforeunload', () => renderer.dispose());
