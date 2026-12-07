@@ -308,7 +308,7 @@ new ResizeObserver(resize).observe(canvas);
 resize();
 rebuildGarment();
 
-function updateSummary() {
+window.RIFALDesign = { get: () => ({ ...state, collarLabel: collarLabels[state.collar], cuffLabel: cuffLabels[state.cuff], pocketLabel: !state.pocket || state.pocketStyle === 'none' ? 'بدون جيب' : (state.pocketStyle === 'flap' ? 'جيب بغطاء' : 'جيب كلاسيكي'), placketLabel: ({ visible: 'أزرار ظاهرة', hidden: 'أزرار مخفية', plain: 'بدون صف أزرار' }[state.placketStyle]) }) };\n\nfunction updateSummary() {
   document.querySelector('#fabricName').textContent = state.fabric;
   document.querySelector('#collarName').textContent = collarLabels[state.collar];
   document.querySelector('#cuffName').textContent = cuffLabels[state.cuff];
