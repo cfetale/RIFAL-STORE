@@ -22,6 +22,18 @@ header{background:var(--ink);color:#f7f2e9}.top{height:70px;display:flex;align-i
 footer{background:var(--ink);color:#cfc3b3;padding:24px;text-align:center;font-size:10px}
 @media(max-width:850px){.builder{grid-template-columns:1fr}.stage-card{position:relative;top:auto}#scene{height:440px}.controls{padding:18px}.intro{padding-top:26px}}
 @media(max-width:480px){.wrap{width:94%}.top{height:62px}#scene{height:390px}.stage-top{padding:0 10px}.view-actions button{padding:7px 8px}.controls{padding:15px}.swatch{width:37px;height:37px}}
+
+.measurements{margin:0 auto 64px;background:var(--panel);border:1px solid var(--line);padding:clamp(18px,3vw,30px)}
+.measure-head{display:flex;justify-content:space-between;gap:16px;align-items:flex-start;margin-bottom:20px}.measure-head h2{font-size:21px;font-weight:500;margin:0 0 8px}.measure-head p{font-size:11px;line-height:1.9;color:var(--muted);margin:0}
+.measure-methods{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:9px;margin:18px 0}
+.method{border:1px solid var(--line);background:#fff;padding:14px 12px;text-align:right;cursor:pointer;color:var(--ink);font-size:12px;min-height:75px}.method strong{display:block;font-weight:500;margin-bottom:6px}.method small{font-size:10px;color:var(--muted);line-height:1.6}.method.active{border-color:var(--ink);background:#f2eee7;box-shadow:inset 0 0 0 1px var(--ink)}
+.measure-panel{border-top:1px solid var(--line);padding-top:20px}.measure-toolbar{display:flex;align-items:center;justify-content:space-between;gap:12px;margin-bottom:16px}.measure-toolbar strong{font-size:13px;font-weight:500}.units{display:flex;border:1px solid var(--line);padding:3px;gap:3px}.units button{border:0;background:transparent;padding:7px 12px;font-size:10px;cursor:pointer}.units button.active{background:var(--ink);color:white}
+.measure-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:13px}.measure-field label{display:block;font-size:11px;margin-bottom:7px}.measure-field small{display:block;color:var(--muted);font-size:9px;margin-top:5px;line-height:1.6}.measure-field input{width:100%;height:43px;border:1px solid var(--line);background:#fff;padding:0 12px;font:13px Tahoma;outline:none}.measure-field input:focus,.measure-notes:focus{border-color:var(--brown)}
+.measure-notes{width:100%;min-height:84px;border:1px solid var(--line);padding:12px;font:11px Tahoma;resize:vertical;margin-top:8px}
+.upload-box{border:1px dashed #b9aa97;background:#faf7f1;padding:22px;text-align:center}.upload-box input{max-width:100%;font:11px Tahoma}.upload-box p{font-size:10px;color:var(--muted);line-height:1.8}.file-preview{margin-top:12px;font-size:11px;color:var(--brown);overflow-wrap:anywhere}
+.photo-guide{background:#f2eee7;padding:17px;font-size:11px;line-height:2;color:#665b50}.photo-guide strong{display:block;color:var(--ink);font-size:12px;margin-bottom:6px}.measure-alert{font-size:10px;line-height:1.9;color:#776b5e;margin:14px 0 0}.measure-actions{display:flex;gap:9px;margin-top:18px}.measure-actions button{border:1px solid var(--ink);padding:12px 16px;background:var(--ink);color:white;font:11px Tahoma;cursor:pointer}.measure-actions button.secondary{background:white;color:var(--ink)}.measure-status{font-size:10px;color:var(--brown);margin-top:12px;min-height:18px}
+@media(max-width:560px){.measure-methods{grid-template-columns:1fr}.method{min-height:0}.measure-grid{grid-template-columns:1fr}.measure-head{display:block}.measure-actions{flex-direction:column}}
+
 </style>
 <script type="importmap">
 {"imports":{"three":"https://cdn.jsdelivr.net/npm/three@0.180.0/build/three.module.js","three/addons/":"https://cdn.jsdelivr.net/npm/three@0.180.0/examples/jsm/"}}
@@ -79,7 +91,42 @@ footer{background:var(--ink);color:#cfc3b3;padding:24px;text-align:center;font-s
 <div class="actions"><button class="action" id="copyDesign" type="button">نسخ مواصفات التصميم</button><button class="action secondary" id="resetDesign" type="button">إعادة ضبط</button></div><div class="notice" id="notice" aria-live="polite">لا يتم إرسال طلب أو حفظ مقاسات في هذه المرحلة.</div>
 </section>
 </div>
+
+<section class="measurements" id="measurementSection">
+  <div class="measure-head"><div><div class="eyebrow">RIFAL / YOUR FIT</div><h2>خلّ مقاسك مضبوط من البداية</h2><p>اختر الطريقة الأسهل لك. تقدر تدخل المقاسات بنفسك أو ترفق ورقة خياطك القديمة.</p></div></div>
+  <div class="measure-methods" role="tablist" aria-label="طريقة إدخال المقاسات">
+    <button class="method active" type="button" data-method="manual" role="tab" aria-selected="true"><strong>إدخال المقاسات</strong><small>إذا كانت مقاساتك معروفة عندك</small></button>
+    <button class="method" type="button" data-method="sheet" role="tab" aria-selected="false"><strong>إرفاق ورقة الخياط</strong><small>صورة أو ملف PDF للمقاسات السابقة</small></button>
+    <button class="method" type="button" data-method="photo" role="tab" aria-selected="false"><strong>أحتاج مساعدة بالقياس</strong><small>إرشادات تصوير وقياس واضحة</small></button>
+  </div>
+  <div class="measure-panel" id="manualPanel">
+    <div class="measure-toolbar"><strong>مقاسات الثوب</strong><div class="units" aria-label="وحدة القياس"><button type="button" class="active" data-unit="cm">سم</button><button type="button" data-unit="in">إنش</button></div></div>
+    <div class="measure-grid">
+      <div class="measure-field"><label for="m-height">الطول</label><input id="m-height" type="number" min="1" step="0.1" inputmode="decimal" placeholder="مثال: 175"><small>طول الشخص من أعلى الرأس إلى الأرض.</small></div>
+      <div class="measure-field"><label for="m-thobe">طول الثوب</label><input id="m-thobe" type="number" min="1" step="0.1" inputmode="decimal" placeholder="مثال: 140"><small>من أعلى الكتف إلى الطول المطلوب للثوب.</small></div>
+      <div class="measure-field"><label for="m-shoulder">عرض الكتف</label><input id="m-shoulder" type="number" min="1" step="0.1" inputmode="decimal" placeholder="مثال: 46"><small>من نهاية كتف إلى نهاية الكتف الآخر.</small></div>
+      <div class="measure-field"><label for="m-chest">محيط الصدر</label><input id="m-chest" type="number" min="1" step="0.1" inputmode="decimal" placeholder="مثال: 100"><small>حول أعرض منطقة في الصدر دون شد الشريط.</small></div>
+      <div class="measure-field"><label for="m-waist">محيط البطن</label><input id="m-waist" type="number" min="1" step="0.1" inputmode="decimal" placeholder="مثال: 94"><small>حول منطقة البطن بشكل مريح.</small></div>
+      <div class="measure-field"><label for="m-hip">محيط الأرداف</label><input id="m-hip" type="number" min="1" step="0.1" inputmode="decimal" placeholder="مثال: 104"><small>حول أعرض منطقة عند الأرداف.</small></div>
+      <div class="measure-field"><label for="m-sleeve">طول الكم</label><input id="m-sleeve" type="number" min="1" step="0.1" inputmode="decimal" placeholder="مثال: 60"><small>من نقطة الكتف إلى نهاية الكم المطلوبة.</small></div>
+      <div class="measure-field"><label for="m-neck">محيط الرقبة</label><input id="m-neck" type="number" min="1" step="0.1" inputmode="decimal" placeholder="مثال: 40"><small>اترك مساحة مريحة عند أخذ القياس.</small></div>
+      <div class="measure-field"><label for="m-wrist">محيط المعصم</label><input id="m-wrist" type="number" min="1" step="0.1" inputmode="decimal" placeholder="مثال: 18"><small>حول المعصم عند موضع نهاية الكم.</small></div>
+    </div>
+    <label for="measureNotes" style="display:block;font-size:11px;margin-top:18px">ملاحظات إضافية للخياط (اختياري)</label><textarea class="measure-notes" id="measureNotes" placeholder="مثلاً: أحب الثوب واسع قليلاً، أو طول الكم يكون على عظمة المعصم..."></textarea>
+  </div>
+  <div class="measure-panel" id="sheetPanel" hidden>
+    <div class="upload-box"><strong style="font-size:12px;font-weight:500">ارفق ورقة المقاسات السابقة</strong><p>صوّر الورقة بوضوح أو اختر ملف PDF. تأكد أن الأرقام وأسماء المقاسات ظاهرة بالكامل.</p><input id="measureFile" type="file" accept="image/*,.pdf,application/pdf"><div class="file-preview" id="filePreview"></div></div>
+    <p class="measure-alert">المرفق حالياً يظهر لك في هذه الصفحة فقط. لم نربط التخزين الآمن أو إرساله مع الطلب بعد، لذلك لا تغلق الصفحة إذا كنت تريد الاحتفاظ باختياره.</p>
+  </div>
+  <div class="measure-panel" id="photoPanel" hidden>
+    <div class="photo-guide"><strong>القياس بالصور — مرحلة تجهيز</strong>نجهّز هذه الطريقة لتكون واضحة وآمنة، لكن ما راح نعطيك أرقاماً تقديرية على أنها مقاسات خياط دقيقة قبل معايرتها واختبارها مع خياط فعلي.<br>حالياً: خذ المقاسات بشريط قياس مرن، أو ارفع ورقة خياطك من الخيار السابق. عند توفر أداة التصوير المعايرة سنضيف تعليمات الوقفة والمسافة والمرجع القياسي خطوة بخطوة.</div>
+  </div>
+  <div class="measure-actions"><button type="button" id="checkMeasurements">مراجعة المقاسات</button><button type="button" class="secondary" id="clearMeasurements">مسح البيانات</button></div>
+  <div class="measure-status" id="measureStatus" aria-live="polite">المقاسات لا تُرسل أو تُحفظ حالياً؛ هذه واجهة تجهيز قبل ربط الطلبات.</div>
+</section>
+
 </main>
 <footer>RIFAL — رِفال • صُمّم بتفاصيلك</footer>
 <script type="module" src="./product.js"></script>
+<script src="./measurements.js"></script>
 </body></html>
