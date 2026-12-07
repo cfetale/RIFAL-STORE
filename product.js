@@ -283,7 +283,21 @@ function setView(back) {
 }
 document.querySelector('#frontView').addEventListener('click', () => setView(false));
 document.querySelector('#backView').addEventListener('click', () => setView(true));
-document.querySelector('#resetView').addEventListener('click', () => { setView(false); camera.position.set(0, 2.15, 7.8); controls.update(); });
+const rotateButton = document.querySelector('#rotateView');
+rotateButton.addEventListener('click', () => {
+  controls.autoRotate = !controls.autoRotate;
+  controls.autoRotateSpeed = 1.15;
+  rotateButton.classList.toggle('active', controls.autoRotate);
+  rotateButton.setAttribute('aria-pressed', String(controls.autoRotate));
+  rotateButton.textContent = controls.autoRotate ? 'إيقاف الدوران' : 'دوران 360°';
+});
+document.querySelector('#resetView').addEventListener('click', () => {
+  controls.autoRotate = false;
+  rotateButton.classList.remove('active');
+  rotateButton.setAttribute('aria-pressed', 'false');
+  rotateButton.textContent = 'دوران 360°';
+  setView(false); camera.position.set(0, 2.15, 7.8); controls.update();
+});
 document.querySelector('#resetDesign').addEventListener('click', () => {
   Object.assign(state, { color: '#e9e5dc', fabric: 'أبيض كلاسيكي', collar: 'stand', cuff: 'plain', pocket: true, buttons: true });
   document.querySelectorAll('.swatch').forEach((b, i) => b.classList.toggle('selected', i === 0));
