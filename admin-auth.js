@@ -14,6 +14,8 @@ const loginError = document.getElementById('loginError');
 const ordersMessage = document.getElementById('ordersMessage');
 const ordersWrap = document.getElementById('ordersTableWrap');
 const ordersBody = document.getElementById('ordersBody');
+const mediaGrid=document.getElementById('mediaGrid');
+const mediaMessage=document.getElementById('mediaMessage');
 let allOrders = [];
 
 const statusNames = {
@@ -47,6 +49,7 @@ async function verifyAdmin(user) {
   }
   showAdmin();
   await loadOrders();
+  await loadMedia();
   return true;
 }
 
@@ -99,6 +102,29 @@ async function loadOrders() {
   document.getElementById('statCompleted').textContent = allOrders.filter(x => x.status === 'completed').length;
   renderOrders();
 }
+
+
+const mediaSlots={hero:'صورة الواجهة الرئيسية',feature_thobe:'صورة قسم الثوب السعودي',category_thobes:'مجموعة الأثواب',category_shemagh:'الشماغ والعقال',category_misbaha:'السبح',category_accessories:'الإكسسوارات'};
+async function loadMedia(){
+ if(!mediaGrid)return;
+ mediaGrid.innerHTML='<p class="empty-state">جاري تحميل الصور...</p>';
+ const {data,error}=await supabase.from('site_media').select('*').order('sort_order');
+ if(error){mediaGrid.textContent='تعذر تحميل مكتبة الصور: '+error.message;return;}
+ mediaGrid.innerHTML=(data||[]).map(item=>'<article class="media-card"><img src="'+escapeHtml(item.image_url)+'" alt="'+escapeHtml(item.alt_text||item.title_ar)+'"><div><strong>'+escapeHtml(item.title_ar)+'</strong><small>'+escapeHtml(mediaSlots[item.slot_key]||item.slot_key)+'</small></div><button type="button" data-edit-media="'+escapeHtml(item.slot_key)+'">تعديل</button><button type="button" class="delete" data-delete-media="'+escapeHtml(item.id)+'">حذف</button></article>').join('')||'<p class="empty-state">ما أضفت صورًا حتى الآن. ابدأ بإضافة صورة من الأعلى.</p>';
+ mediaGrid.querySelectorAll('[data-edit-media]').forEach(btn=>btn.addEventListener('click',()=>{const item=data.find(x=>x.slot_key===btn.dataset.editMedia);if(!item)return;document.getElementById('mediaTitle').value=item.title_ar;document.getElementById('mediaSlot').value=item.slot_key;document.getElementById('mediaUrl').value=item.image_url;document.getElementById('mediaAlt').value=item.alt_text||'';window.scrollTo({top:0,behavior:'smooth'});}));
+ mediaGrid.querySelectorAll('[data-delete-media]').forEach(btn=>btn.addEventListener('click',async()=>{if(!confirm('تحذف الصورة من المتجر؟'))return;const item=data.find(x=>x.id===btn.dataset.deleteMedia);const {error}=await supabase.from('site_media').delete().eq('id',item.id);if(error){mediaMessage.textContent='تعذر الحذف: '+error.message;return;}if(item.storage_path)await supabase.storage.from('site-media').remove([item.storage_path]);await loadMedia();}));
+}
+document.getElementById('saveMedia')?.addEventListener('click',async()=>{
+ mediaMessage.textContent='جارٍ حفظ الصورة...';
+ const title=document.getElementById('mediaTitle').value.trim(),slot=document.getElementById('mediaSlot').value,url=document.getElementById('mediaUrl').value.trim(),file=document.getElementById('mediaFile').files[0],alt=document.getElementById('mediaAlt').value.trim();
+ if(!title||(!url&&!file)){mediaMessage.textContent='اكتب اسم الصورة وأضف رابطًا أو ارفع ملفًا.';return;}
+ if(file&&(!['image/jpeg','image/png','image/webp','image/avif'].includes(file.type)||file.size>8*1024*1024)){mediaMessage.textContent='الصورة لازم تكون JPG أو PNG أو WEBP أو AVIF وبحجم أقل من 8 ميجابايت.';return;}
+ let imageUrl=url,storagePath=null;
+ if(file){storagePath='storefront/'+slot+'/'+Date.now()+'-'+file.name.replace(/[^a-zA-Z0-9._-]/g,'-');const {error:uploadError}=await supabase.storage.from('site-media').upload(storagePath,file,{contentType:file.type,upsert:false});if(uploadError){mediaMessage.textContent='تعذر رفع الصورة: '+uploadError.message;return;}imageUrl=supabase.storage.from('site-media').getPublicUrl(storagePath).data.publicUrl;}
+ const {error}=await supabase.from('site_media').upsert({slot_key:slot,title_ar:title,image_url:imageUrl,alt_text:alt||title,is_active:true,storage_path:storagePath},{onConflict:'slot_key'});
+ if(error){mediaMessage.textContent='تعذر حفظ الصورة: '+error.message;return;}
+ document.getElementById('mediaFile').value='';document.getElementById('mediaUrl').value='';mediaMessage.textContent='تم حفظ الصورة. ستظهر في واجهة المتجر بعد تحديث الصفحة.';await loadMedia();
+});
 
 function escapeHtml(value) {
   return String(value ?? '').replace(/[&<>"']/g, char => ({
