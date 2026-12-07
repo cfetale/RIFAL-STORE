@@ -1,0 +1,61 @@
+<!doctype html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="theme-color" content="#171512">
+<title>إدارة رِفال | RIFAL</title>
+<style>
+:root{--ink:#191713;--paper:#f4f0e9;--panel:#fffdf9;--sand:#e8dfd2;--brown:#80634a;--muted:#81796f;--line:#e5ddd2}
+*{box-sizing:border-box}body{margin:0;background:var(--paper);color:var(--ink);font-family:Tahoma,Arial,sans-serif}button,input,select{font:inherit}a{color:inherit;text-decoration:none}
+.layout{min-height:100vh;display:grid;grid-template-columns:245px 1fr}.side{background:var(--ink);color:#eee5d8;padding:25px 18px;display:flex;flex-direction:column}.brand{font:27px Georgia,serif;letter-spacing:5px;text-align:center;direction:ltr;padding:5px 0 30px}.brand small{display:block;font:10px Tahoma;letter-spacing:2px;margin-top:7px;color:#c5b49e}.side-label{font-size:9px;color:#9e907f;letter-spacing:1.5px;margin:18px 10px 9px}.nav{display:grid;gap:5px}.nav button{background:none;border:0;color:#cfc3b3;text-align:right;padding:13px 12px;font-size:11px;cursor:pointer;border-right:2px solid transparent}.nav button.active,.nav button:hover{background:#ffffff10;color:white;border-right-color:#b99a76}.side-foot{margin-top:auto;border-top:1px solid #ffffff20;padding:16px 8px;color:#9e907f;font-size:10px;line-height:1.9}
+main{padding:30px clamp(16px,4vw,48px);max-width:1500px;width:100%;margin:auto}.top{display:flex;align-items:center;justify-content:space-between;gap:15px;margin-bottom:28px}.top h1{font-size:23px;font-weight:500;margin:0 0 7px}.top p{font-size:11px;color:var(--muted);margin:0}.top-actions{display:flex;gap:8px}.top-actions a,.top-actions button{border:1px solid var(--line);background:var(--panel);padding:10px 13px;font-size:10px;cursor:pointer}
+.preview-alert{background:#f0e8dc;border:1px solid #ddcbb5;padding:13px 15px;margin-bottom:20px;font-size:10px;line-height:1.9;color:#67533f}
+.stats{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:12px;margin-bottom:23px}.stat{background:var(--panel);border:1px solid var(--line);padding:18px}.stat span{display:block;color:var(--muted);font-size:10px}.stat strong{display:block;font:26px Georgia,serif;margin:10px 0 4px}.stat small{font-size:9px;color:#9a8c7c}
+.panel{background:var(--panel);border:1px solid var(--line);margin-bottom:18px}.panel-head{padding:18px 20px;border-bottom:1px solid var(--line);display:flex;align-items:center;justify-content:space-between;gap:12px}.panel-head h2{font-size:14px;font-weight:500;margin:0}.panel-head p{font-size:10px;color:var(--muted);margin:6px 0 0}.filters{display:flex;gap:8px;flex-wrap:wrap;padding:14px 18px;border-bottom:1px solid var(--line)}.filters input,.filters select{border:1px solid var(--line);background:white;padding:10px 12px;font-size:10px;min-width:160px;outline:none}.filters input{flex:1}
+.empty{padding:52px 20px;text-align:center}.empty-mark{width:52px;height:52px;border:1px solid var(--line);display:grid;place-items:center;margin:0 auto 14px;color:var(--brown);font:24px Georgia}.empty h3{font-size:13px;font-weight:500;margin:0 0 8px}.empty p{max-width:420px;margin:auto;color:var(--muted);font-size:10px;line-height:2}
+.quick-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px;padding:16px}.quick{border:1px solid var(--line);padding:16px;background:#fff}.quick strong{font-size:11px;font-weight:500;display:block;margin-bottom:7px}.quick p{font-size:10px;line-height:1.8;color:var(--muted);margin:0}
+.footer-note{text-align:center;color:#948879;font-size:9px;padding:15px}
+@media(max-width:850px){.layout{grid-template-columns:1fr}.side{padding:13px 15px}.brand{padding:4px 0 12px;text-align:right;font-size:22px}.side-label,.side-foot{display:none}.nav{display:flex;overflow:auto}.nav button{white-space:nowrap;padding:10px;border-right:0;border-bottom:2px solid transparent}.nav button.active{border-bottom-color:#b99a76}.stats{grid-template-columns:repeat(2,minmax(0,1fr))}main{padding-top:22px}}
+@media(max-width:520px){.top{align-items:flex-start;flex-direction:column}.top-actions{width:100%}.top-actions>*{flex:1;text-align:center}.stats{gap:8px}.stat{padding:14px}.quick-grid{grid-template-columns:1fr}.filters input,.filters select{min-width:100%}.panel-head{align-items:flex-start;flex-direction:column}}
+</style>
+</head>
+<body>
+<div class="layout">
+<aside class="side">
+<a class="brand" href="./index.html">RIFAL<small>إدارة رِفال</small></a>
+<div class="side-label">إدارة المتجر</div>
+<nav class="nav" aria-label="قائمة الإدارة">
+<button class="active" type="button" data-view="orders">الطلبات</button>
+<button type="button" data-view="products">المنتجات</button>
+<button type="button" data-view="fabrics">الأقمشة والألوان</button>
+<button type="button" data-view="settings">الإعدادات</button>
+</nav>
+<div class="side-foot">RIFAL CONTROL PANEL<br>واجهة الإدارة قيد الربط الآمن.</div>
+</aside>
+<main>
+<div class="top"><div><h1 id="pageTitle">الطلبات</h1><p>تابع طلبات الثياب والتفاصيل من مكان واحد.</p></div><div class="top-actions"><a href="./index.html">عرض المتجر</a><a href="./product.html">معاينة التصميم</a></div></div>
+<div class="preview-alert"><strong>تنبيه تطوير:</strong> هذه معاينة لواجهة لوحة الإدارة فقط. لم يتم تفعيل تسجيل دخول أو ربط قاعدة بيانات؛ لا تستخدمها لإدارة بيانات عملاء حقيقية قبل إكمال الحماية والربط.</div>
+<section class="stats">
+<div class="stat"><span>إجمالي الطلبات</span><strong>—</strong><small>بانتظار ربط قاعدة البيانات</small></div>
+<div class="stat"><span>طلبات جديدة</span><strong>—</strong><small>بانتظار ربط قاعدة البيانات</small></div>
+<div class="stat"><span>قيد التفصيل</span><strong>—</strong><small>بانتظار ربط قاعدة البيانات</small></div>
+<div class="stat"><span>تم التسليم</span><strong>—</strong><small>بانتظار ربط قاعدة البيانات</small></div>
+</section>
+<section class="panel" id="ordersView">
+<div class="panel-head"><div><h2 id="sectionTitle">كل الطلبات</h2><p id="sectionDesc">تظهر هنا تفاصيل العميل والتصميم والمقاسات بعد الربط.</p></div></div>
+<div class="filters"><input type="search" id="searchOrders" placeholder="ابحث برقم الطلب أو اسم العميل" disabled><select id="statusFilter" disabled><option>كل الحالات</option><option>جديد</option><option>قيد المراجعة</option><option>تم القبول</option><option>قيد التفصيل</option><option>جاهز للتسليم</option><option>مكتمل</option><option>ملغي</option></select></div>
+<div class="empty"><div class="empty-mark">R</div><h3>ما فيه طلبات معروضة حالياً</h3><p>بعد ربط المتجر بقاعدة البيانات، ستظهر هنا الطلبات الجديدة مع مواصفات الثوب والمقاسات ومرفقات العميل، وتقدر تراجعها وتغيّر حالتها.</p></div>
+</section>
+<section class="panel">
+<div class="panel-head"><div><h2>أقسام لوحة الإدارة</h2><p>الهيكل المبدئي للأدوات التي ستتحكم فيها.</p></div></div>
+<div class="quick-grid">
+<div class="quick"><strong>مراجعة الطلبات</strong><p>عرض التصميم والمقاسات والملاحظات، ثم قبول الطلب أو إلغاؤه.</p></div>
+<div class="quick"><strong>إدارة المنتجات</strong><p>إضافة الثياب والسبح والشماغ والعقال والإكسسوارات وتعديل توفرها.</p></div>
+<div class="quick"><strong>إدارة الأقمشة</strong><p>إضافة أنواع الأقمشة والألوان والخيارات والأسعار من لوحة التحكم.</p></div>
+</div>
+</section>
+<div class="footer-note">RIFAL — رِفال • لوحة تحكم المتجر</div>
+</main>
+</div>
+<script src="./admin.js"></script>
+</body></html>
