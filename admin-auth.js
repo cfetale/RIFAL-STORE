@@ -4,8 +4,6 @@ const SUPABASE_URL = 'https://htzjbvnjhthblffpywod.supabase.co';
 const SUPABASE_KEY = 'sb_publishable_FLKSCPamDQau54VnGDJ8Jg_apnILQAI';
 const ADMIN_PHONE = '0536229084';
 const ADMIN_EMAIL = 'adebalrwy@gmail.com';
-const ADMIN_PHONE = '0536229084';
-const ADMIN_EMAIL = 'adebalrwy@gmail.com';
 const supabase = createClient(SUPABASE_URL, SUPABASE_KEY);
 
 const loginScreen = document.getElementById('loginScreen');
@@ -57,7 +55,7 @@ loginForm.addEventListener('submit', async (event) => {
   loginError.textContent = '';
   loginButton.disabled = true;
   loginButton.textContent = 'جارٍ التحقق...';
-  const phone = document.getElementById('adminPhone').value.replace(/[\\s-]/g, '');
+  const phone = document.getElementById('adminPhone').value.replace(/[\s-]/g, '');
   const password = document.getElementById('adminPassword').value;
   if (phone !== ADMIN_PHONE) {
     loginButton.disabled = false;
