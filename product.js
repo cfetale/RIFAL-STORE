@@ -43,8 +43,74 @@ const collarLabels = { stand: 'ياقة قائمة', classic: 'ياقة كلاس
 const cuffLabels = { plain: 'كم عادي', button: 'أزرار', cufflink: 'كبك' };
 let garmentMaterial;
 
+// A subtle woven surface gives the preview more depth without pretending to be a real fabric scan.
+function makeWeaveTexture() {
+  const c = document.createElement('canvas');
+  c.width = c.height = 128;
+  const ctx = c.getContext('2d');
+  ctx.fillStyle = '#f4f1eb';
+  ctx.fillRect(0, 0, 128, 128);
+  for (let y = 0; y < 128; y += 4) {
+    ctx.fillStyle = y % 8 === 0 ? 'rgba(95,82,66,.075)' : 'rgba(255,255,255,.20)';
+    ctx.fillRect(0, y, 128, 1);
+  }
+  for (let x = 0; x < 128; x += 4) {
+    ctx.fillStyle = x % 8 === 0 ? 'rgba(95,82,66,.055)' : 'rgba(255,255,255,.16)';
+    ctx.fillRect(x, 0, 1, 128);
+  }
+  const tex = new THREE.CanvasTexture(c);
+  tex.wrapS = tex.wrapT = THREE.RepeatWrapping;
+  tex.repeat.set(3, 5);
+  tex.colorSpace = THREE.SRGBColorSpace;
+  tex.anisotropy = Math.min(renderer.capabilities.getMaxAnisotropy(), 4);
+  return tex;
+}
+const weaveTexture = makeWeaveTexture();
 function fabricMat(color = state.color) {
-  return new THREE.MeshStandardMaterial({ color, roughness: 0.88, metalness: 0.0, side: THREE.DoubleSide });
+  return new THREE.MeshStandardMaterial({
+    color, map: weaveTexture, bumpMap: weaveTexture, bumpScale: 0.012,
+    roughness: 0.93, metalness: 0.0, side: THREE.DoubleSide
+  });
+}
+function addStitch(points, radius = 0.006) {
+  const curve = new THREE.CatmullRomCurve3(points);
+  const stitch = new THREE.Mesh(
+    new THREE.TubeGeometry(curve, Math.max(24, points.length * 8), radius, 5, false),
+    new THREE.MeshStandardMaterial({ color: '#a99b87', roughness: 0.9 })
+  );
+  stitch.castShadow = false;
+  garmentRoot.add(stitch);
+}
+function makeSeams() {
+  // Tailoring lines are intentionally subtle decorative guides in this concept preview.
+  for (const side of [-1, 1]) {
+    addStitch([
+      new THREE.Vector3(side * 0.24, 3.15, 0.205),
+      new THREE.Vector3(side * 0.34, 2.75, 0.222),
+      new THREE.Vector3(side * 0.39, 1.75, 0.222),
+      new THREE.Vector3(side * 0.43, 0.42, 0.265)
+    ], 0.0045);
+    addStitch([
+      new THREE.Vector3(side * 0.24, 3.15, -0.205),
+      new THREE.Vector3(side * 0.34, 2.75, -0.222),
+      new THREE.Vector3(side * 0.39, 1.75, -0.222),
+      new THREE.Vector3(side * 0.43, 0.42, -0.265)
+    ], 0.0045);
+  }
+  addStitch([
+    new THREE.Vector3(0, 3.18, -0.205),
+    new THREE.Vector3(0, 2.55, -0.232),
+    new THREE.Vector3(0, 1.45, -0.224),
+    new THREE.Vector3(0, 0.28, -0.265)
+  ], 0.005);
+  // Shoulder construction seams.
+  for (const side of [-1, 1]) {
+    addStitch([
+      new THREE.Vector3(side * 0.12, 3.34, 0.17),
+      new THREE.Vector3(side * 0.35, 3.31, 0.16),
+      new THREE.Vector3(side * 0.58, 3.17, 0.11)
+    ], 0.005);
+  }
 }
 function addMesh(geometry, material, position, parent = garmentRoot) {
   const mesh = new THREE.Mesh(geometry, material);
@@ -160,6 +226,7 @@ function rebuildGarment() {
   makeSleeves();
   makeCollar();
   makeFrontDetails();
+  makeSeams();
 }
 function resize() {
   const w = canvas.clientWidth, h = canvas.clientHeight;
