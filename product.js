@@ -38,7 +38,7 @@ scene.add(floor);
 const garmentRoot = new THREE.Group();
 scene.add(garmentRoot);
 
-const state = { color: '#e9e5dc', fabric: 'أبيض كلاسيكي', collar: 'stand', cuff: 'plain', pocket: true, pocketStyle: 'classic', buttons: true };
+const state = { color: '#e9e5dc', fabric: 'أبيض كلاسيكي', collar: 'stand', cuff: 'plain', pocket: true, pocketStyle: 'classic', buttons: true, placketStyle: 'visible' };
 const collarLabels = { stand: 'ياقة قائمة', classic: 'ياقة كلاسيكية', spread: 'ياقة مفتوحة' };
 const cuffLabels = { plain: 'كم عادي', button: 'أزرار', cufflink: 'كبك' };
 let garmentMaterial;
@@ -232,12 +232,26 @@ function makeCollar() {
 }
 function makeFrontDetails() {
   const detailMat = new THREE.MeshStandardMaterial({ color: '#b5a58e', roughness: 0.55, metalness: 0.15 });
-  if (state.buttons) {
-    const placket = addMesh(new THREE.BoxGeometry(0.025, 1.05, 0.012), new THREE.MeshStandardMaterial({ color: state.color, roughness: 0.9 }));
-    placket.position.set(0, 2.82, 0.238);
-    for (let i = 0; i < 6; i++) {
-      const b = addMesh(new THREE.SphereGeometry(0.022, 12, 10), detailMat);
-      b.position.set(0, 3.23 - i * 0.17, 0.255);
+  if (state.buttons && state.placketStyle !== 'plain') {
+    const placket = addMesh(
+      new THREE.BoxGeometry(state.placketStyle === 'hidden' ? 0.075 : 0.032, 1.08, 0.018),
+      fabricMat()
+    );
+    placket.position.set(0, 2.82, 0.239);
+    if (state.placketStyle === 'visible') {
+      for (let i = 0; i < 6; i++) {
+        const b = addMesh(new THREE.SphereGeometry(0.021, 12, 10), detailMat);
+        b.position.set(0, 3.23 - i * 0.17, 0.258);
+      }
+    } else {
+      // Concealed placket: two fine parallel stitch lines, with no exposed buttons.
+      for (const x of [-0.035, 0.035]) {
+        addStitch([
+          new THREE.Vector3(x, 3.34, 0.252),
+          new THREE.Vector3(x, 2.82, 0.252),
+          new THREE.Vector3(x, 2.29, 0.252)
+        ], 0.0035);
+      }
     }
   }
   if (state.pocket && state.pocketStyle !== 'none') {
@@ -317,6 +331,13 @@ document.querySelectorAll('.swatch').forEach(button => button.addEventListener('
 }));
 bindOptions('#collarOptions .option', 'collar', () => { rebuildGarment(); updateSummary(); });
 bindOptions('#cuffOptions .option', 'cuff', () => { rebuildGarment(); updateSummary(); });
+bindOptions('#placketOptions .option', 'placketStyle', () => {
+  state.buttons = state.placketStyle !== 'plain';
+  const toggle = document.querySelector('#buttonsToggle');
+  toggle.classList.toggle('on', state.buttons);
+  toggle.setAttribute('aria-pressed', String(state.buttons));
+  rebuildGarment(); updateSummary();
+});
 bindOptions('#pocketStyleOptions .option', 'pocketStyle', () => {
   const enabled = state.pocketStyle !== 'none';
   state.pocket = enabled;
@@ -374,11 +395,12 @@ document.querySelector('#resetView').addEventListener('click', () => {
   setView(false); camera.position.set(0, 2.15, 7.8); controls.update();
 });
 document.querySelector('#resetDesign').addEventListener('click', () => {
-  Object.assign(state, { color: '#e9e5dc', fabric: 'أبيض كلاسيكي', collar: 'stand', cuff: 'plain', pocket: true, pocketStyle: 'classic', buttons: true });
+  Object.assign(state, { color: '#e9e5dc', fabric: 'أبيض كلاسيكي', collar: 'stand', cuff: 'plain', pocket: true, pocketStyle: 'classic', buttons: true, placketStyle: 'visible' });
   document.querySelectorAll('.swatch').forEach((b, i) => b.classList.toggle('selected', i === 0));
   document.querySelectorAll('#collarOptions .option').forEach((b, i) => b.classList.toggle('selected', i === 0));
   document.querySelectorAll('#cuffOptions .option').forEach((b, i) => b.classList.toggle('selected', i === 0));
   document.querySelectorAll('#pocketStyleOptions .option').forEach((b, i) => b.classList.toggle('selected', i === 0));
+  document.querySelectorAll('#placketOptions .option').forEach((b, i) => b.classList.toggle('selected', i === 0));
   for (const [id, key] of [['#pocketToggle','pocket'],['#buttonsToggle','buttons']]) {
     const el = document.querySelector(id); el.classList.toggle('on', state[key]); el.setAttribute('aria-pressed', String(state[key]));
   }
@@ -392,7 +414,7 @@ document.querySelector('#copyDesign').addEventListener('click', async () => {
     'الياقة: ' + collarLabels[state.collar],
     'الأكمام: ' + cuffLabels[state.cuff],
     'جيب الصدر: ' + (!state.pocket || state.pocketStyle === 'none' ? 'بدون جيب' : (state.pocketStyle === 'flap' ? 'جيب بغطاء' : 'جيب كلاسيكي')),
-    'الأزرار الأمامية: ' + (state.buttons ? 'ظاهرة' : 'مخفية'),
+    'فتحة الصدر: ' + ({ visible: 'أزرار ظاهرة', hidden: 'أزرار مخفية', plain: 'بدون صف أزرار' }[state.placketStyle]),
     'ملاحظة: معاينة أولية وليست اعتماداً للخياطة.'
   ].join('\n');
   try {
