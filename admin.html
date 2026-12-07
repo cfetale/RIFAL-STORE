@@ -29,7 +29,9 @@ main{padding:30px clamp(16px,4vw,48px);max-width:1500px;width:100%;margin:auto}.
 .orders-table{width:100%;border-collapse:collapse;font-size:11px;min-width:650px}.orders-scroll{overflow:auto;padding:0 16px 18px}.orders-table th,.orders-table td{padding:13px 10px;text-align:right;border-bottom:1px solid var(--line);white-space:nowrap}.orders-table th{color:var(--muted);font-weight:500;background:#faf7f1}.status-pill{padding:5px 8px;background:#eee8df;font-size:10px}.empty-state{padding:28px;text-align:center;color:var(--muted);font-size:11px}
 </style>
 </head>
-<body>\n<section class="login-wrap" id="loginScreen"><form class="login-card" id="loginForm"><div class="login-brand">RIFAL</div><div class="login-sub">إدارة رِفال</div><h1>تسجيل دخول المدير</h1><p>سجّل الدخول بحساب المدير المعتمد للوصول إلى طلبات المتجر وبيانات العملاء.</p><label for="adminEmail">البريد الإلكتروني</label><input id="adminEmail" type="email" autocomplete="username" required placeholder="name@example.com"><label for="adminPassword">كلمة المرور</label><input id="adminPassword" type="password" autocomplete="current-password" required placeholder="••••••••"><button id="loginButton" type="submit">دخول لوحة الإدارة</button><div class="login-error" id="loginError" role="alert"></div></form></section>\n<div id="adminApp" hidden>
+<body>
+<section class="login-wrap" id="loginScreen"><form class="login-card" id="loginForm"><div class="login-brand">RIFAL</div><div class="login-sub">إدارة رِفال</div><h1>تسجيل دخول المدير</h1><p>سجّل الدخول بحساب المدير المعتمد للوصول إلى طلبات المتجر وبيانات العملاء.</p><label for="adminEmail">البريد الإلكتروني</label><input id="adminEmail" type="email" autocomplete="username" required placeholder="name@example.com"><label for="adminPassword">كلمة المرور</label><input id="adminPassword" type="password" autocomplete="current-password" required placeholder="••••••••"><button id="loginButton" type="submit">دخول لوحة الإدارة</button><div class="login-error" id="loginError" role="alert"></div></form></section>
+<div id="adminApp" hidden>
 <div class="layout">
 <aside class="side">
 <a class="brand" href="./index.html">RIFAL<small>إدارة رِفال</small></a>
@@ -67,5 +69,7 @@ main{padding:30px clamp(16px,4vw,48px);max-width:1500px;width:100%;margin:auto}.
 <div class="footer-note">RIFAL — رِفال • لوحة تحكم المتجر</div>
 </main>
 </div>
-<script src="./admin.js"></script>\n<script type="module" src="./admin-auth.js"></script>
+</div>
+<script src="./admin.js"></script>
+<script type="module" src="./admin-auth.js"></script>
 </body></html>
