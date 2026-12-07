@@ -75,7 +75,7 @@
     if (draft.attachmentName) lines.push('اسم الملف المختار: ' + draft.attachmentName + ' (الملف نفسه غير مرفق في هذا الملخص)');
     if (draft.notes) lines.push('ملاحظات الخياط: ' + draft.notes);
     lines.push('تنبيه: مسودة محلية وليست طلباً مؤكداً أو مرسلاً للمتجر.');
-    return lines.join('\\n');
+    return lines.join('\n');
   }
   document.getElementById('prepareOrder').addEventListener('click', async () => {
     const active = document.querySelector('[data-method].active')?.dataset.method;
@@ -98,6 +98,7 @@
     document.getElementById('measureNotes').value = '';
     fileInput.value = '';
     document.getElementById('filePreview').textContent = '';
-    localStorage.removeItem('rifal-order-draft');\n    status.textContent = 'تم مسح الحقول والمسودة المحلية من هذا الجهاز.';
+    localStorage.removeItem('rifal-order-draft');
+    status.textContent = 'تم مسح الحقول والمسودة المحلية من هذا الجهاز.';
   });
 })();
