@@ -162,10 +162,14 @@ function makeSleeves() {
     const sleeve = new THREE.Mesh(new THREE.TubeGeometry(curve, 36, 0.145, 16, false), fabricMat());
     sleeve.castShadow = true; sleeve.receiveShadow = true; garmentRoot.add(sleeve);
     const tangent = curve.getTangent(1).normalize();
-    const cuffGeo = new THREE.CylinderGeometry(0.151, 0.145, 0.14, 24, 1, false);
-    const cuff = addMesh(cuffGeo, new THREE.MeshStandardMaterial({ color: state.color, roughness: 0.78 }));
+    const cuffGeo = new THREE.CylinderGeometry(0.151, 0.145, 0.14, 32, 1, false);
+    const cuff = addMesh(cuffGeo, fabricMat());
     cuff.position.copy(points[4]).addScaledVector(tangent, -0.045);
     cuff.quaternion.setFromUnitVectors(new THREE.Vector3(0, 1, 0), tangent);
+    // A fine cuff edge gives the sleeve opening a tailored finish.
+    const cuffEdge = addMesh(new THREE.TorusGeometry(0.148, 0.008, 8, 32), new THREE.MeshStandardMaterial({ color: '#b6a891', roughness: 0.82 }));
+    cuffEdge.position.copy(points[4]).addScaledVector(tangent, -0.105);
+    cuffEdge.quaternion.setFromUnitVectors(new THREE.Vector3(0, 0, 1), tangent);
     if (state.cuff === 'button') {
       const button = addMesh(new THREE.SphereGeometry(0.025, 12, 10), new THREE.MeshStandardMaterial({ color: '#9d8a70', metalness: 0.25, roughness: 0.45 }));
       button.position.copy(points[4]).add(new THREE.Vector3(0, 0.12, 0.04));
@@ -178,19 +182,46 @@ function makeSleeves() {
   }
 }
 function makeCollar() {
-  const collarMat = new THREE.MeshStandardMaterial({ color: state.color, roughness: 0.8, side: THREE.DoubleSide });
-  const ring = addMesh(new THREE.TorusGeometry(0.18, state.collar === 'stand' ? 0.055 : 0.032, 12, 40), collarMat, new THREE.Vector3(0, 3.49, 0));
-  ring.rotation.x = Math.PI / 2;
+  const collarMat = fabricMat();
+  // Neck band: a softly raised ring, with a narrow stitched lower edge.
+  const band = addMesh(
+    new THREE.TorusGeometry(0.178, state.collar === 'stand' ? 0.052 : 0.036, 14, 56),
+    collarMat, new THREE.Vector3(0, 3.49, 0)
+  );
+  band.rotation.x = Math.PI / 2;
+  const edge = addMesh(
+    new THREE.TorusGeometry(0.178, 0.006, 8, 56),
+    new THREE.MeshStandardMaterial({ color: '#b7a991', roughness: 0.9 }),
+    new THREE.Vector3(0, 3.445, 0)
+  );
+  edge.rotation.x = Math.PI / 2;
+
   if (state.collar !== 'stand') {
     const spread = state.collar === 'spread';
     for (const side of [-1, 1]) {
       const shape = new THREE.Shape();
-      shape.moveTo(0, 0); shape.lineTo(side * (spread ? 0.22 : 0.17), -0.02);
-      shape.lineTo(side * (spread ? 0.29 : 0.21), -0.24); shape.lineTo(side * 0.045, -0.16); shape.closePath();
-      const geo = new THREE.ShapeGeometry(shape);
-      const piece = addMesh(geo, collarMat, new THREE.Vector3(side * 0.015, 3.46, 0.175));
-      piece.rotation.x = 0.05;
+      shape.moveTo(0, 0);
+      shape.quadraticCurveTo(side * 0.11, -0.035, side * (spread ? 0.23 : 0.18), -0.055);
+      shape.lineTo(side * (spread ? 0.30 : 0.23), -0.245);
+      shape.quadraticCurveTo(side * 0.16, -0.205, side * 0.045, -0.155);
+      shape.closePath();
+      const geo = new THREE.ShapeGeometry(shape, 12);
+      const piece = addMesh(geo, collarMat, new THREE.Vector3(side * 0.015, 3.465, 0.176));
+      piece.rotation.x = 0.04;
+      // A subtle seam traces each collar point.
+      addStitch([
+        new THREE.Vector3(side * 0.025, 3.44, 0.188),
+        new THREE.Vector3(side * (spread ? 0.12 : 0.10), 3.43, 0.188),
+        new THREE.Vector3(side * (spread ? 0.27 : 0.20), 3.25, 0.188)
+      ], 0.004);
     }
+  } else {
+    // The standing collar gets a small front opening detail.
+    const opening = addMesh(
+      new THREE.BoxGeometry(0.018, 0.105, 0.012),
+      new THREE.MeshStandardMaterial({ color: '#b6a891', roughness: 0.8 }),
+      new THREE.Vector3(0, 3.43, 0.185)
+    );
   }
 }
 function makeFrontDetails() {
