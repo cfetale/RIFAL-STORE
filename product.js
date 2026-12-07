@@ -73,7 +73,7 @@ function makeBody() {
     for (let i = 0; i < radial; i++) {
       const a = j * radial + i, b = j * radial + (i + 1) % radial;
       const c = (j + 1) * radial + i, d = (j + 1) * radial + (i + 1) % radial;
-      indices.push(a, b, c, b, d, c);
+      indices.push(a, c, b, b, c, d);
     }
   }
   const g = new THREE.BufferGeometry();
@@ -139,14 +139,15 @@ function makeFrontDetails() {
   }
   if (state.pocket) {
     const pocket = addMesh(new THREE.BoxGeometry(0.23, 0.29, 0.018), fabricMat());
-    pocket.position.set(0.29, 2.72, 0.235);
+    pocket.position.set(0.29, 2.72, 0.215);
     const seam = addMesh(new THREE.BoxGeometry(0.23, 0.012, 0.008), detailMat);
-    seam.position.set(0.29, 2.87, 0.247);
+    seam.position.set(0.29, 2.87, 0.227);
   }
 }
 function rebuildGarment() {
   while (garmentRoot.children.length) {
-    const child = garmentRoot.children.pop();
+    const child = garmentRoot.children[0];
+    garmentRoot.remove(child);
     child.traverse?.(obj => {
       if (obj.geometry) obj.geometry.dispose();
       if (obj.material) {
