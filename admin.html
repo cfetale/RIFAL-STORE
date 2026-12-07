@@ -53,7 +53,7 @@ main{padding:30px clamp(16px,4vw,48px);max-width:1500px;width:100%;margin:auto}.
 </section>
 <section class="panel" id="ordersView">
 <div class="panel-head"><div><h2 id="sectionTitle">كل الطلبات</h2><p id="sectionDesc">تظهر هنا تفاصيل العميل والتصميم والمقاسات بعد الربط.</p></div></div>
-<div class="filters"><input type="search" id="searchOrders" placeholder="ابحث برقم الطلب أو اسم العميل"><select id="statusFilter"><option>كل الحالات</option><option>جديد</option><option>قيد المراجعة</option><option>تم القبول</option><option>قيد التفصيل</option><option>جاهز للتسليم</option><option>مكتمل</option><option>ملغي</option></select></div>
+<div class="filters"><input type="search" id="searchOrders" placeholder="ابحث برقم الطلب أو اسم العميل"><select id="statusFilter"><option value="">كل الحالات</option><option value="new">جديد</option><option value="reviewing">قيد المراجعة</option><option value="awaiting_payment">بانتظار الدفع</option><option value="paid">تم الدفع</option><option value="in_production">قيد التفصيل</option><option value="ready">جاهز للتسليم</option><option value="shipped">تم الشحن</option><option value="completed">مكتمل</option><option value="cancelled">ملغي</option></select></div>
 <div id="ordersMessage" class="empty-state">جاري تحميل الطلبات...</div><div class="orders-scroll" id="ordersTableWrap" hidden><table class="orders-table"><thead><tr><th>رقم الطلب</th><th>العميل</th><th>الجوال</th><th>الإجمالي</th><th>الحالة</th><th>التاريخ</th></tr></thead><tbody id="ordersBody"></tbody></table></div>
 </section>
 <section class="panel">
