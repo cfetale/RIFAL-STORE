@@ -316,6 +316,7 @@ function updateSummary() {
   document.querySelector('#sumCollar').textContent = collarLabels[state.collar];
   document.querySelector('#sumCuff').textContent = cuffLabels[state.cuff];
   document.querySelector('#sumPocket').textContent = !state.pocket || state.pocketStyle === 'none' ? 'بدون جيب' : (state.pocketStyle === 'flap' ? 'جيب بغطاء' : 'جيب كلاسيكي');
+  document.querySelector('#sumPlacket').textContent = ({ visible: 'أزرار ظاهرة', hidden: 'أزرار مخفية', plain: 'بدون صف أزرار' }[state.placketStyle]);
 }
 function bindOptions(selector, key, onChange) {
   document.querySelectorAll(selector).forEach(button => button.addEventListener('click', () => {
@@ -350,6 +351,12 @@ function bindToggle(id, key) {
   const button = document.querySelector(id);
   button.addEventListener('click', () => {
     state[key] = !state[key];
+    if (key === 'buttons' && state.buttons && state.placketStyle === 'plain') {
+      state.placketStyle = 'visible';
+      document.querySelectorAll('#placketOptions .option').forEach((b) => {
+        b.classList.toggle('selected', b.dataset.value === 'visible');
+      });
+    }
     if (key === 'pocket' && state.pocket && state.pocketStyle === 'none') {
       state.pocketStyle = 'classic';
       document.querySelectorAll('#pocketStyleOptions .option').forEach((b) => {
