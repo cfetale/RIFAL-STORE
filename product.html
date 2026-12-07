@@ -1,0 +1,73 @@
+<!doctype html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="theme-color" content="#171512">
+<title>صمّم ثوبك | RIFAL</title>
+<style>
+:root{--ink:#191713;--paper:#f5f1e9;--panel:#fffdf9;--sand:#e8dfd2;--brown:#80634a;--muted:#81796f;--line:#e4ddd3}
+*{box-sizing:border-box}body{margin:0;background:var(--paper);color:var(--ink);font-family:Tahoma,Arial,sans-serif}a{color:inherit;text-decoration:none}button,select{font:inherit}.wrap{width:min(1240px,94%);margin:auto}
+header{background:var(--ink);color:#f7f2e9}.top{height:70px;display:flex;align-items:center;justify-content:space-between}.brand{font:26px Georgia,serif;letter-spacing:5px;direction:ltr}.brand small{display:block;text-align:center;font:10px Tahoma;letter-spacing:2px;color:#c5b49e;margin-top:4px}.back{font-size:12px;color:#e4d9ca;border:1px solid #ffffff40;padding:10px 15px}
+.intro{padding:35px 0 24px}.eyebrow{color:var(--brown);font-size:10px;letter-spacing:2px}.intro h1{font-size:clamp(26px,4vw,38px);font-weight:500;margin:10px 0}.intro p{color:var(--muted);font-size:13px;line-height:1.9;margin:0}
+.builder{display:grid;grid-template-columns:minmax(0,1.15fr) minmax(320px,.85fr);gap:22px;align-items:start;padding-bottom:60px}
+.stage-card{background:#e9e1d5;border:1px solid #ded3c4;position:sticky;top:14px;overflow:hidden}.stage-top{height:54px;display:flex;align-items:center;justify-content:space-between;padding:0 18px;border-bottom:1px solid #d7cbbd}.stage-top span{font-size:11px;color:#675a4b}.view-actions{display:flex;gap:7px}.view-actions button{border:1px solid #c9bba9;background:#f6f1e9;padding:8px 11px;font-size:10px;cursor:pointer}.view-actions button.active{background:var(--ink);color:#fff;border-color:var(--ink)}
+#scene{height:540px;display:block;width:100%;touch-action:pan-y;outline:0}.stage-foot{padding:12px 18px;display:flex;justify-content:space-between;color:#776b5e;font-size:10px;border-top:1px solid #d7cbbd}
+.controls{background:var(--panel);border:1px solid var(--line);padding:22px}.step{display:flex;align-items:center;gap:10px;margin-bottom:20px}.step b{font-size:15px;font-weight:500}.step small{color:var(--muted);font-size:10px}.number{width:25px;height:25px;border-radius:50%;display:grid;place-items:center;background:var(--ink);color:white;font:11px Georgia}
+.group{padding:18px 0;border-top:1px solid var(--line)}.group:first-of-type{border-top:0}.group-title{display:flex;justify-content:space-between;align-items:center;margin-bottom:13px}.group-title strong{font-size:13px;font-weight:500}.group-title span{font-size:10px;color:var(--muted)}
+.swatches{display:flex;gap:10px;flex-wrap:wrap}.swatch{width:42px;height:42px;border-radius:50%;border:2px solid transparent;outline:1px solid transparent;cursor:pointer;position:relative}.swatch.selected{outline:1px solid var(--ink);border:3px solid white}.swatch:after{content:attr(data-name);position:absolute;top:48px;right:50%;transform:translateX(50%);font-size:9px;color:var(--muted);white-space:nowrap}
+.options{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}.option{border:1px solid var(--line);background:white;padding:12px 10px;text-align:right;cursor:pointer;min-height:48px;font-size:11px;color:#51483e}.option.selected{border-color:var(--ink);background:#f1ece4;color:var(--ink);box-shadow:inset 0 0 0 1px var(--ink)}.option small{display:block;color:var(--muted);font-size:9px;margin-top:5px}
+.toggle-row{display:flex;justify-content:space-between;align-items:center;padding:8px 0;font-size:12px}.switch{width:42px;height:24px;border:0;border-radius:20px;background:#cfc7bc;position:relative;cursor:pointer}.switch:after{content:"";position:absolute;top:3px;right:3px;width:18px;height:18px;border-radius:50%;background:white;transition:.2s}.switch.on{background:var(--ink)}.switch.on:after{right:21px}
+.summary{background:#f2eee7;padding:16px;margin-top:18px}.summary h3{font-size:12px;font-weight:500;margin:0 0 12px}.summary-line{display:flex;justify-content:space-between;gap:12px;font-size:10px;color:#756b60;padding:5px 0}.summary-line b{font-weight:500;color:var(--ink)}.disclaimer{font-size:10px;color:#877d72;line-height:1.8;margin:12px 0 0}
+.actions{display:flex;gap:8px;margin-top:16px}.action{border:1px solid var(--ink);background:var(--ink);color:#fff;padding:14px 12px;flex:1;font-size:11px;cursor:pointer}.action.secondary{background:white;color:var(--ink)}.notice{font-size:10px;line-height:1.8;color:var(--muted);margin-top:12px}
+footer{background:var(--ink);color:#cfc3b3;padding:24px;text-align:center;font-size:10px}
+@media(max-width:850px){.builder{grid-template-columns:1fr}.stage-card{position:relative;top:auto}#scene{height:440px}.controls{padding:18px}.intro{padding-top:26px}}
+@media(max-width:480px){.wrap{width:94%}.top{height:62px}#scene{height:390px}.stage-top{padding:0 10px}.view-actions button{padding:7px 8px}.controls{padding:15px}.swatch{width:37px;height:37px}}
+</style>
+<script type="importmap">
+{"imports":{"three":"https://cdn.jsdelivr.net/npm/three@0.180.0/build/three.module.js","three/addons/":"https://cdn.jsdelivr.net/npm/three@0.180.0/examples/jsm/"}}
+</script>
+</head>
+<body>
+<header><div class="wrap top"><a class="brand" href="./index.html">RIFAL<small>رِفــال</small></a><a class="back" href="./index.html">العودة للمتجر ←</a></div></header>
+<main class="wrap">
+<div class="intro"><div class="eyebrow">RIFAL BESPOKE / DESIGN STUDIO</div><h1>صمّم ثوبك على ذوقك</h1><p>ابدأ باختيار القماش والتفاصيل. حرّك المجسم لتشاهد الثوب من زوايا مختلفة، وكل خيار مستقل عن الآخر.</p></div>
+<div class="builder">
+<section class="stage-card" aria-label="معاينة الثوب ثلاثية الأبعاد">
+<div class="stage-top"><span>معاينة التصميم ثلاثي الأبعاد</span><div class="view-actions"><button id="frontView" class="active" type="button">الأمام</button><button id="backView" type="button">الخلف</button><button id="resetView" type="button">إعادة العرض</button></div></div>
+<canvas id="scene" aria-label="مجسم ثلاثي الأبعاد لثوب سعودي"></canvas>
+<div class="stage-foot"><span>اسحب لتدوير الثوب • قرّب بإصبعين</span><span id="renderStatus">3D PREVIEW</span></div>
+</section>
+<section class="controls">
+<div class="step"><span class="number">01</span><div><b>اختر القماش واللون</b><br><small>اللون يغيّر خامة الثوب فقط</small></div></div>
+<div class="group"><div class="group-title"><strong>لون القماش</strong><span id="fabricName">أبيض كلاسيكي</span></div><div class="swatches" id="fabricSwatches">
+<button class="swatch selected" data-color="#e9e5dc" data-name="أبيض كلاسيكي" style="background:#e9e5dc" aria-label="أبيض كلاسيكي"></button>
+<button class="swatch" data-color="#d7d0c3" data-name="عاجي" style="background:#d7d0c3" aria-label="عاجي"></button>
+<button class="swatch" data-color="#b9b9b2" data-name="رمادي فاتح" style="background:#b9b9b2" aria-label="رمادي فاتح"></button>
+<button class="swatch" data-color="#777b7a" data-name="رمادي داكن" style="background:#777b7a" aria-label="رمادي داكن"></button>
+<button class="swatch" data-color="#c9c0ae" data-name="بيج" style="background:#c9c0ae" aria-label="بيج"></button>
+<button class="swatch" data-color="#26394b" data-name="كحلي" style="background:#26394b" aria-label="كحلي"></button>
+</div></div>
+<div class="step"><span class="number">02</span><div><b>تفاصيل الياقة</b><br><small>اختر شكل الياقة بشكل مستقل</small></div></div>
+<div class="group"><div class="group-title"><strong>نوع الياقة</strong><span id="collarName">ياقة قائمة</span></div><div class="options" id="collarOptions">
+<button class="option selected" data-value="stand">ياقة قائمة<small>ستايل سعودي كلاسيكي</small></button>
+<button class="option" data-value="classic">ياقة كلاسيكية<small>حواف تقليدية</small></button>
+<button class="option" data-value="spread">ياقة مفتوحة<small>طرفان متباعدان</small></button>
+</div></div>
+<div class="step"><span class="number">03</span><div><b>الأكمام والكبك</b><br><small>تحكم بتفاصيل نهاية الكم</small></div></div>
+<div class="group"><div class="group-title"><strong>نهاية الكم</strong><span id="cuffName">كم عادي</span></div><div class="options" id="cuffOptions">
+<button class="option selected" data-value="plain">كم عادي</button>
+<button class="option" data-value="button">أزرار</button>
+<button class="option" data-value="cufflink">كبك</button>
+</div></div>
+<div class="step"><span class="number">04</span><div><b>تفاصيل الصدر والأمام</b><br><small>أظهر أو أخفِ التفاصيل حسب رغبتك</small></div></div>
+<div class="group"><div class="toggle-row"><span>جيب الصدر</span><button class="switch on" id="pocketToggle" type="button" aria-label="تفعيل جيب الصدر" aria-pressed="true"></button></div>
+<div class="toggle-row"><span>صف الأزرار الأمامي</span><button class="switch on" id="buttonsToggle" type="button" aria-label="إظهار الأزرار" aria-pressed="true"></button></div></div>
+<div class="summary"><h3>ملخص تصميمك</h3><div class="summary-line"><span>القماش</span><b id="sumFabric">أبيض كلاسيكي</b></div><div class="summary-line"><span>الياقة</span><b id="sumCollar">ياقة قائمة</b></div><div class="summary-line"><span>الأكمام</span><b id="sumCuff">كم عادي</b></div><div class="summary-line"><span>جيب الصدر</span><b id="sumPocket">موجود</b></div></div>
+<p class="disclaimer">هذه معاينة تصميم أولية ثلاثية الأبعاد وليست عينة خياطة معتمدة. شكل القماش وتفاصيل القصّة ستُراجع مع نموذج الخياط قبل اعتماد الطلبات.</p>
+<div class="actions"><button class="action" id="copyDesign" type="button">نسخ مواصفات التصميم</button><button class="action secondary" id="resetDesign" type="button">إعادة ضبط</button></div><div class="notice" id="notice" aria-live="polite">لا يتم إرسال طلب أو حفظ مقاسات في هذه المرحلة.</div>
+</section>
+</div>
+</main>
+<footer>RIFAL — رِفال • صُمّم بتفاصيلك</footer>
+<script type="module" src="./product.js"></script>
+</body></html>
