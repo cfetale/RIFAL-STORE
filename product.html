@@ -61,7 +61,13 @@ footer{background:var(--ink);color:#cfc3b3;padding:24px;text-align:center;font-s
 </div></div>
 <div class="step"><span class="number">04</span><div><b>تفاصيل الصدر والأمام</b><br><small>أظهر أو أخفِ التفاصيل حسب رغبتك</small></div></div>
 <div class="group"><div class="toggle-row"><span>جيب الصدر</span><button class="switch on" id="pocketToggle" type="button" aria-label="تفعيل جيب الصدر" aria-pressed="true"></button></div>
-<div class="toggle-row"><span>صف الأزرار الأمامي</span><button class="switch on" id="buttonsToggle" type="button" aria-label="إظهار الأزرار" aria-pressed="true"></button></div></div>
+<div class="toggle-row"><span>صف الأزرار الأمامي</span><button class="switch on" id="buttonsToggle" type="button" aria-label="إظهار الأزرار" aria-pressed="true"></button></div>
+<div class="group-title" style="margin-top:14px"><strong>شكل الجيب</strong><span>اختر تصميمه</span></div>
+<div class="options" id="pocketStyleOptions">
+<button class="option selected" data-value="classic">جيب كلاسيكي</button>
+<button class="option" data-value="flap">جيب بغطاء</button>
+<button class="option" data-value="none">بدون جيب</button>
+</div></div>
 <div class="summary"><h3>ملخص تصميمك</h3><div class="summary-line"><span>القماش</span><b id="sumFabric">أبيض كلاسيكي</b></div><div class="summary-line"><span>الياقة</span><b id="sumCollar">ياقة قائمة</b></div><div class="summary-line"><span>الأكمام</span><b id="sumCuff">كم عادي</b></div><div class="summary-line"><span>جيب الصدر</span><b id="sumPocket">موجود</b></div></div>
 <p class="disclaimer">هذه معاينة تصميم أولية ثلاثية الأبعاد وليست عينة خياطة معتمدة. شكل القماش وتفاصيل القصّة ستُراجع مع نموذج الخياط قبل اعتماد الطلبات.</p>
 <div class="actions"><button class="action" id="copyDesign" type="button">نسخ مواصفات التصميم</button><button class="action secondary" id="resetDesign" type="button">إعادة ضبط</button></div><div class="notice" id="notice" aria-live="polite">لا يتم إرسال طلب أو حفظ مقاسات في هذه المرحلة.</div>
