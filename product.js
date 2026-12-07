@@ -103,6 +103,12 @@ function makeSeams() {
     new THREE.Vector3(0, 1.45, -0.224),
     new THREE.Vector3(0, 0.28, -0.265)
   ], 0.005);
+  // Back yoke seam and a restrained center-back tailoring line.
+  addStitch([
+    new THREE.Vector3(-0.48, 3.02, -0.19),
+    new THREE.Vector3(0, 2.98, -0.235),
+    new THREE.Vector3(0.48, 3.02, -0.19)
+  ], 0.005);
   // Shoulder construction seams.
   for (const side of [-1, 1]) {
     addStitch([
@@ -235,10 +241,22 @@ function makeFrontDetails() {
     }
   }
   if (state.pocket) {
-    const pocket = addMesh(new THREE.BoxGeometry(0.23, 0.29, 0.018), fabricMat());
-    pocket.position.set(0.29, 2.72, 0.215);
-    const seam = addMesh(new THREE.BoxGeometry(0.23, 0.012, 0.008), detailMat);
-    seam.position.set(0.29, 2.87, 0.227);
+    const pocketShape = new THREE.Shape();
+    pocketShape.moveTo(-0.115, 0.14);
+    pocketShape.lineTo(0.115, 0.14);
+    pocketShape.lineTo(0.105, -0.13);
+    pocketShape.quadraticCurveTo(0, -0.17, -0.105, -0.13);
+    pocketShape.closePath();
+    const pocket = addMesh(new THREE.ShapeGeometry(pocketShape, 12), fabricMat(), new THREE.Vector3(0.29, 2.72, 0.228));
+    const pocketTop = addMesh(new THREE.BoxGeometry(0.235, 0.012, 0.009), detailMat);
+    pocketTop.position.set(0.29, 2.86, 0.239);
+    addStitch([
+      new THREE.Vector3(0.18, 2.84, 0.241),
+      new THREE.Vector3(0.18, 2.64, 0.241),
+      new THREE.Vector3(0.29, 2.57, 0.241),
+      new THREE.Vector3(0.40, 2.64, 0.241),
+      new THREE.Vector3(0.40, 2.84, 0.241)
+    ], 0.0035);
   }
 }
 function rebuildGarment() {
