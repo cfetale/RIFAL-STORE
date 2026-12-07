@@ -12,7 +12,7 @@
   document.querySelector('.top p').textContent=sub;
   document.getElementById('sectionTitle').textContent=section;
   document.getElementById('sectionDesc').textContent=desc;
-  document.querySelector('.empty h3').textContent=button.dataset.view==='orders'?'ما فيه طلبات معروضة حالياً':'القسم جاهز للربط';
-  document.querySelector('.empty p').textContent=button.dataset.view==='orders'?'بعد ربط المتجر بقاعدة البيانات، ستظهر هنا الطلبات الجديدة مع مواصفات الثوب والمقاسات ومرفقات العميل، وتقدر تراجعها وتغيّر حالتها.':'هذا القسم حالياً واجهة أولية. سنفعّل الحفظ والتعديل بعد ربط قاعدة البيانات وتسجيل دخول المدير.';
+  const emptyTitle = document.querySelector('.empty h3'); if (emptyTitle) emptyTitle.textContent=button.dataset.view==='orders'?'ما فيه طلبات معروضة حالياً':'القسم جاهز للربط';
+  const emptyText = document.querySelector('.empty p'); if (emptyText) emptyText.textContent=button.dataset.view==='orders'?'الطلبات تظهر من قاعدة البيانات عند توفرها.':'هذا القسم سيُفعّل ضمن الخطوة التالية.';
  }));
 })();
